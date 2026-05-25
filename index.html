@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>成人愛着スタイル簡易測定ツール</title>
+    <style>
+        :root {
+            --bg-color: #f5f7fa;
+            --card-bg: #ffffff;
+            --text-main: #2c3e50;
+            --text-sub: #7f8c8d;
+            --navy: #1b2a4a;
+            --navy-hover: #111a30;
+            --border-color: #dcdde1;
+            --accent-orange: #ff9f43;
+            --grid-line: #b2bec3;
+        }
+
+        body {
+            font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        #app-container {
+            width: 100%;
+            max-width: 700px;
+            background: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.06);
+            padding: 2rem;
+            margin: 20px;
+            box-sizing: border-box;
+        }
+
+        .screen { display: none; }
+        .screen.active { display: block; }
+
+        h1 {
+            font-size: 1.6rem;
+            text-align: center;
+            color: var(--navy);
+            margin-bottom: 1.5rem;
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 10px;
+        }
+
+        p.description {
+            font-size: 1rem;
+            line-height: 1.6;
+            color: var(--text-main);
+            margin-bottom: 2rem;
+            text-align: left;
+        }
+
+        .btn {
+            display: block;
+            width: 100%;
+            max-width: 350px;
+            margin: 2rem auto 0 auto;
+            padding: 1rem 1.5rem;
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: white;
+            background-color: var(--navy);
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+            text-align: center;
+        }
+
+        .btn:hover { background-color: var(--navy-hover); }
+        .btn:active { transform: scale(0.98); }
+
+        /* 質問項目のスタイル */
+        .question-item {
+            text-align: left;
+            border-bottom: 1px solid #edf2f7;
+            padding: 1.5rem 0;
+        }
+
+        .question-text {
+            font-size: 1.05rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
+            line-height: 1.5;
+        }
+
+        .likert-scale {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            margin-top: 0.5rem;
+        }
+
+        .likert-option {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            flex: 1;
+            cursor: pointer;
+        }
+
+        .likert-option input[type="radio"] {
+            transform: scale(1.3);
+            margin-bottom: 6px;
+            cursor: pointer;
+        }
+
+        .likert-label {
+            font-size: 0.75rem;
+            color: var(--text-sub);
+            text-align: center;
+            min-height: 24px;
+        }
+
+        /* 結果表示スタイル */
+        .canvas-wrapper {
+            display: flex;
+            justify-content: center;
+            margin: 2rem 0;
+        }
+
+        canvas {
+            background: #ffffff;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            max-width: 100%;
+            height: auto;
+        }
+
+        .score-display {
+            font-size: 1.1rem;
+            font-weight: bold;
+            margin: 1rem 0;
+            text-align: center;
+            background: #edf2f7;
+            padding: 10px;
+            border-radius: 6px;
+        }
+
+        .score-display span {
+            color: var(--navy);
+            font-size: 1.3rem;
+            margin: 0 10px;
+        }
+
+        .explanation-box {
+            text-align: left;
+            margin-top: 2rem;
+        }
+
+        .explanation-title {
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-left: 5px solid var(--navy);
+            padding-left: 10px;
+            margin-bottom: 1rem;
+        }
+
+        .style-desc {
+            margin-bottom: 1.5rem;
+            line-height: 1.6;
+        }
+
+        .style-name {
+            font-weight: bold;
+            color: var(--navy);
+            font-size: 1.05rem;
+        }
+
+        .warning-text {
+            background-color: #fff9db;
+            border-left: 4px solid #f59f00;
+            padding: 1rem;
+            font-size: 0.9rem;
+            line-height: 1.6;
+            border-radius: 0 6px 6px 0;
+            margin-top: 2rem;
+        }
+    </style>
+</head>
+<body>
+
+<div id="app-container">
+
+    <div id="screen-start" class="screen active">
+        <h1>成人愛着スタイル簡易測定</h1>
+        <p class="description">
+            本システムは、心理学における人間関係の内的ワーキングモデル（愛着スタイル）を簡易的に測定するツールです。<br><br>
+            日常における「親しい相手」や「他者一般」との関係性を思い浮かべながら、以下の14個の質問文に対して、あなたの傾向に最も近いものを直感で選択してください。<br><br>
+            <strong>【プライバシー保護について】</strong><br>
+            この回答データおよび測定結果は、サーバーへ送信されたり外部に保存されたりすることは一切ありません。ブラウザを閉じるとデータは完全に消去されます。
+        </p>
+        <button class="btn" onclick="showScreen('screen-quiz')">測定を開始する</button>
+    </div>
+
+    <div id="screen-quiz" class="screen">
+        <h1>質問項目 (全14問)</h1>
+        <form id="quiz-form" onsubmit="return false;">
+            <div id="questions-container"></div>
+            <button class="btn" onclick="processResults()">診断結果を表示する</button>
+        </form>
+    </div>
+
+    <div id="screen-result" class="screen">
+        <h1>測定結果</h1>
+        <div class="score-display">
+            親密性の回避 (Avoidance): <span id="val-avoid">0.00</span> 
+            見捨てられ不安 (Anxiety): <span id="val-anxiety">0.00</span>
+        </div>
+
+        <div class="canvas-wrapper">
+            <canvas id="matrixCanvas" width="450" height="450"></canvas>
+        </div>
+
+        <div class="explanation-box">
+            <div class="explanation-title">💡 あなたの愛着スタイル診断結果</div>
+            <p style="font-size: 0.95rem; color: var(--text-sub); margin-bottom: 1.5rem;">
+                ※マトリクス上でご自身の得点（★マーカー）がプロットされたエリアの解説を確認してみましょう。
+            </p>
+            <div class="style-desc">
+                <span class="style-name">・安定型（Secure）：不安・回避ともに低いエリア</span><br>
+                自分を肯定的に捉え、他者も信頼できると感じられるバランスの良い状態です。過度な不安を抱くことなく、他者と健全で親密な関係を築くことができます。
+            </div>
+            <div class="style-desc">
+                <span class="style-name">・とらわれ型（Preoccupied）：不安が高く、回避が低いエリア</span><br>
+                他者との親密さを強く求めますが、「自分は嫌われるのではないか」「見捨てられるのではないか」という不安を抱きやすい傾向があります。相手の反応に敏感になりやすい特徴があります。
+            </div>
+            <div class="style-desc">
+                <span class="style-name">・拒絶型（Dismissing）：不安が低く、回避が高いエリア</span><br>
+                「自分は一人でも大丈夫」と自己完結しやすく、他者と深く関わることや、頼る・頼られる関係を避ける傾向があります。自立心を重んじる反面、他者と距離を置きがちです。
+            </div>
+            <div class="style-desc">
+                <span class="style-name">・恐れ型（Fearful）：不安・回避ともに高いエリア</span><br>
+                他者と親しくなりたいという気持ち（不安）がある一方で、いざ近づくと「傷つくのが怖い」「裏切られたらどうしよう」と感じて距離を置いてしまう（回避）という、葛藤を抱えやすい状態です。
+            </div>
+        </div>
+
+        <div class="warning-text">
+            <strong>⚠️ 授業内の注意点</strong><br>
+            このテストは現在のあなたの人間関係における「戦略や傾向」を簡易的に可視化したものです。点数の良し悪しや優劣を評価するものではありません。内的ワーキングモデル（心のフィルター）は、これからの人間関係や経験、自分自身への理解によって、少しずつしなやかに変化していくものです。
+        </div>
+
+        <button class="btn" onclick="resetTest()">トップに戻る</button>
+    </div>
+
+</div>
+
+<script>
+    // 質問項目データ構造
+    const questions = [
+        { id: 1, type: "avoid", text: "親しい相手に心を開くのに抵抗を感じる。", reverse: false },
+        { id: 2, type: "anxiety", text: "私は見捨てられるのではないかと心配だ。", reverse: false },
+        { id: 3, type: "avoid", text: "親しい相手とあまりに親密になることがどちらかというと好きではない。", reverse: false },
+        { id: 4, type: "anxiety", text: "相手を失うのではないかとけっこう心配している。", reverse: false },
+        { id: 5, type: "avoid", text: "私は親しい相手に頼ることに抵抗がない。", reverse: true },
+        { id: 6, type: "anxiety", text: "私はひとりぼっちになってしまうのではないかと心配する。", reverse: false },
+        { id: 7, type: "avoid", text: "相手に自分のことをすべて話す。", reverse: true },
+        { id: 8, type: "anxiety", text: "自分が相手を大切に思うほどには、相手が自分を大切に思ってないのではないかと心配する。", reverse: false },
+        { id: 9, type: "avoid", text: "相手が非常に親密になりたがってくると、いごこち悪く感じる。", reverse: false },
+        { id: 10, type: "anxiety", text: "私が親密になりたいと望むほどには相手は私と親密になりたいと思っていないと思う。", reverse: false },
+        { id: 11, type: "avoid", text: "自分の問題や心配事を相手と話し合う。", reverse: true },
+        { id: 12, type: "anxiety", text: "私は、見捨てられるのではないかと心配になることはほとんどない。", reverse: true },
+        { id: 13, type: "avoid", text: "あまり人に話さないような自分の考えや気持ちを相手に話すことに抵抗がない。", reverse: true },
+        { id: 14, type: "avoid", text: "相手になぐさめやアドバイス、助けを求めることに抵抗がない。", reverse: true }
+    ];
+
+    // 質問画面の動的生成
+    window.onload = function() {
+        const container = document.getElementById('questions-container');
+        questions.forEach((q) => {
+            const item = document.createElement('div');
+            item.className = 'question-item';
+            
+            const qText = document.createElement('div');
+            qText.className = 'question-text';
+            qText.innerText = `Q${q.id}. ${q.text}`;
+            item.appendChild(qText);
+
+            const scale = document.createElement('div');
+            scale.className = 'likert-scale';
+
+            for (let i = 1; i <= 7; i++) {
+                const opt = document.createElement('label');
+                opt.className = 'likert-option';
+                
+                const radio = document.createElement('input');
+                radio.type = 'radio';
+                radio.name = `q_${q.id}`;
+                radio.value = i;
+                
+                const labelText = document.createElement('span');
+                labelText.className = 'likert-label';
+                if (i === 1) labelText.innerText = "全く\n当てはまらない";
+                if (i === 4) labelText.innerText = "どちらとも\nいえない";
+                if (i === 7) labelText.innerText = "非常に\nよく当てはまる";
+
+                opt.appendChild(radio);
+                opt.appendChild(document.createTextNode(i));
+                opt.appendChild(labelText);
+                scale.appendChild(opt);
+            }
+            item.appendChild(scale);
+            container.appendChild(item);
+        });
+    };
+
+    // 結果の処理計算
+    function processResults() {
+        let avoidSum = 0;
+        let avoidCount = 0;
+        let anxietySum = 0;
+        let anxietyCount = 0;
+        let validationError = false;
+
+        questions.forEach((q) => {
+            const selected = document.querySelector(`input[name="q_${q.id}"]:checked`);
+            if (!selected) {
+                validationError = true;
+                return;
+            }
+            
+            let score = parseInt(selected.value);
+            if (q.reverse) {
+                score = 8 - score; // 逆転項目の処理
+            }
+
+            if (q.type === "avoid") {
+                avoidSum += score;
+                avoidCount++;
+            } else if (q.type === "anxiety") {
+                anxietySum += score;
+                anxietyCount++;
+            }
+        });
+
+        if (validationError) {
+            alert("未回答の項目があります。すべての質問に回答してから診断してください。");
+            return;
+        }
+
+        const avoidFinal = avoidSum / avoidCount;
+        const anxietyFinal = anxietySum / anxietyCount;
+
+        document.getElementById('val-avoid').innerText = avoidFinal.toFixed(2);
+        document.getElementById('val-anxiety').innerText = anxietyFinal.toFixed(2);
+
+        showScreen('screen-result');
+        drawMatrix(avoidFinal, anxietyFinal);
+    }
+
+    // Canvasによる2軸4象限マトリクス描画
+    function drawMatrix(avoid, anxiety) {
+        const canvas = document.getElementById('matrixCanvas');
+        const ctx = canvas.getContext('2d');
+        const w = canvas.width;
+        const h = canvas.height;
+        const padding = 40;
+
+        ctx.clearRect(0, 0, w, h);
+
+        // 背景塗り
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, w, h);
+
+        // 象限ラベルの描画
+        ctx.fillStyle = "#f8f9fa";
+        ctx.font = "bold 13px sans-serif";
+        ctx.textAlign = "center";
+        
+        // 各エリアの名前
+        ctx.fillStyle = "rgba(44, 62, 80, 0.05)";
+        ctx.fillRect(padding, padding, (w-padding*2)/2, (h-padding*2)/2); // とらわれ
+        ctx.fillRect(w/2, padding, (w-padding*2)/2, (h-padding*2)/2); // 恐れ
+        ctx.fillRect(padding, h/2, (w-padding*2)/2, (h-padding*2)/2); // 安定
+        ctx.fillRect(w/2, h/2, (w-padding*2)/2, (h-padding*2)/2); // 拒絶
+
+        ctx.fillStyle = "#7f8c8d";
+        ctx.fillText("とらわれ型 (Preoccupied)", w * 0.25, h * 0.25);
+        ctx.fillText("恐れ型 (Fearful)", w * 0.75, h * 0.25);
+        ctx.fillText("安定型 (Secure)", w * 0.25, h * 0.75);
+        ctx.fillText("拒絶型 (Dismissing)", w * 0.75, h * 0.75);
+
+        // 2軸の描画（基準線：中間値4.0）
+        ctx.strokeStyle = varColor('--grid-line');
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        // 横軸（回避軸：中央h/2）
+        ctx.moveTo(padding, h / 2);
+        ctx.lineTo(w - padding, h / 2);
+        // 縦軸（不安軸：中央w/2）
+        ctx.moveTo(w / 2, padding);
+        ctx.lineTo(w / 2, h - padding);
+        ctx.stroke();
+
+        // 軸ラベル
+        ctx.fillStyle = varColor('--navy');
+        ctx.font = "bold 11px sans-serif";
+        ctx.textBaseline = "middle";
+        
+        // 縦軸ラベル
+        ctx.textAlign = "center";
+        ctx.fillText("【見捨てられ不安：高 (自己ネガティブ)】", w / 2, padding - 15);
+        ctx.fillText("【見捨てられ不安：低 (自己ポジティブ)】", w / 2, h - padding + 15);
+        
+        // 横軸ラベル
+        ctx.textAlign = "right";
+        ctx.fillText("【回避：高 (他者ネガティブ)】", w - padding + 30, h / 2 + 15);
+        ctx.textAlign = "left";
+        ctx.fillText("【回避：低 (他者ポジティブ)】", padding - 30, h / 2 + 15);
+
+        // スケールマッピング (1.0〜7.0 を padding 〜 w-padding にマッピング)
+        // 回避は左が1, 右が7
+        const posX = padding + ((avoid - 1) / 6) * (w - padding * 2);
+        // 不安は上が7, 下が1（CanvasのY座標は下方向が正なので反転）
+        const posY = h - (padding + ((anxiety - 1) / 6) * (h - padding * 2));
+
+        // マーカー「★」のプロット
+        ctx.fillStyle = varColor('--accent-orange');
+        ctx.font = "32px sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("★", posX, posY);
+
+        // マーカーの枠線（視認性向上）
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 1.5;
+        ctx.strokeText("★", posX, posY);
+    }
+
+    // CSS変数からカラーを取得する簡易関数
+    function varColor(name) {
+        return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    }
+
+    function showScreen(screenId) {
+        document.querySelectorAll('.screen').forEach(scr => scr.classList.remove('active'));
+        document.getElementById(screenId).classList.add('active');
+        window.scrollTo(0,0);
+    }
+
+    function resetTest() {
+        document.getElementById('quiz-form').reset();
+        showScreen('screen-start');
+    }
+</script>
+
+</body>
+</html>
